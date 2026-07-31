@@ -6,6 +6,9 @@ import { StatusBadge } from "@/components/contracts/status-badge";
 import { ProcessingStatus } from "@/components/contracts/processing-status";
 import { SummaryCard } from "@/components/contracts/summary-card";
 import { RiskFindings } from "@/components/contracts/risk-findings";
+import { SemanticSearch } from "@/components/contracts/semantic-search";
+import { ChatPanel } from "@/components/chat/chat-panel";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export async function generateMetadata({
   params,
@@ -44,10 +47,23 @@ export default async function ContractDetailPage({ params }: { params: Promise<{
       <ProcessingStatus contractId={contract.id} initialStatus={contract.status} />
 
       {contract.status === "READY" && (
-        <div className="grid gap-6 lg:grid-cols-2">
-          <SummaryCard contractId={contract.id} />
-          <RiskFindings contractId={contract.id} />
-        </div>
+        <Tabs defaultValue="analysis">
+          <TabsList>
+            <TabsTrigger value="analysis">Analysis</TabsTrigger>
+            <TabsTrigger value="chat">Chat</TabsTrigger>
+            <TabsTrigger value="search">Search</TabsTrigger>
+          </TabsList>
+          <TabsContent value="analysis" className="grid gap-6 lg:grid-cols-2">
+            <SummaryCard contractId={contract.id} />
+            <RiskFindings contractId={contract.id} />
+          </TabsContent>
+          <TabsContent value="chat">
+            <ChatPanel contractId={contract.id} />
+          </TabsContent>
+          <TabsContent value="search">
+            <SemanticSearch contractId={contract.id} />
+          </TabsContent>
+        </Tabs>
       )}
     </div>
   );
