@@ -4,7 +4,8 @@ import { requireContractAccess } from "@/lib/auth-guards";
 import { prisma } from "@/lib/db";
 import { StatusBadge } from "@/components/contracts/status-badge";
 import { ProcessingStatus } from "@/components/contracts/processing-status";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { SummaryCard } from "@/components/contracts/summary-card";
+import { RiskFindings } from "@/components/contracts/risk-findings";
 
 export async function generateMetadata({
   params,
@@ -22,11 +23,7 @@ export default async function ContractDetailPage({ params }: { params: Promise<{
 
   const contract = await prisma.contract.findUnique({
     where: { id },
-    include: {
-      versions: { where: { isCurrent: true }, take: 1 },
-      summaries: { orderBy: { createdAt: "desc" }, take: 1 },
-      risks: { orderBy: { severity: "desc" } },
-    },
+    include: { versions: { where: { isCurrent: true }, take: 1 } },
   });
   if (!contract) notFound();
 
@@ -47,21 +44,10 @@ export default async function ContractDetailPage({ params }: { params: Promise<{
       <ProcessingStatus contractId={contract.id} initialStatus={contract.status} />
 
       {contract.status === "READY" && (
-        <Card>
-          <CardHeader>
-            <CardTitle>Summary</CardTitle>
-            <CardDescription>
-              {contract.summaries[0]
-                ? "AI-generated executive summary."
-                : "Not generated yet."}
-            </CardDescription>
-          </CardHeader>
-          {contract.summaries[0] && (
-            <CardContent>
-              <p className="text-sm leading-relaxed">{contract.summaries[0].executiveSummary}</p>
-            </CardContent>
-          )}
-        </Card>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <SummaryCard contractId={contract.id} />
+          <RiskFindings contractId={contract.id} />
+        </div>
       )}
     </div>
   );
