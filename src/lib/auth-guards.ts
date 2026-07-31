@@ -1,6 +1,9 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { prisma } from "@/lib/db";
+import { AppError } from "@/lib/errors";
+
+// ---- Server Component / Server Action guards (redirect on failure) ----
 
 export async function requireUser() {
   const session = await auth();
@@ -26,5 +29,24 @@ export async function requireContractAccess(contractId: string) {
     select: { id: true, userId: true },
   });
   if (!contract || contract.userId !== user.id) redirect("/contracts?error=not_found");
+  return { userId: user.id, contractId: contract.id };
+}
+
+// ---- Route Handler guards (throw AppError -> JSON response, no redirect) ----
+
+export async function requireUserApi() {
+  const session = await auth();
+  if (!session?.user) throw new AppError("Unauthorized", 401);
+  return session.user;
+}
+
+export async function requireContractAccessApi(contractId: string) {
+  const user = await requireUserApi();
+  const contract = await prisma.contract.findUnique({
+    where: { id: contractId },
+    select: { id: true, userId: true },
+  });
+  if (!contract) throw new AppError("Not found", 404);
+  if (contract.userId !== user.id) throw new AppError("Forbidden", 403);
   return { userId: user.id, contractId: contract.id };
 }

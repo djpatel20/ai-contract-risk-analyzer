@@ -1,7 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // These use Node built-ins / dynamic worker resolution that the bundler
+  // mangles if inlined into the Server Component/Route Handler bundle.
+  serverExternalPackages: ["unpdf", "pdfjs-dist", "mammoth"],
 };
 
 export default nextConfig;

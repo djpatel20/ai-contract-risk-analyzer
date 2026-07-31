@@ -1,0 +1,26 @@
+import { NextResponse } from "next/server";
+import { requireContractAccessApi } from "@/lib/auth-guards";
+import { retrieveChunks } from "@/services/retrieval.service";
+import { searchSchema } from "@/lib/validations/contract";
+import { toErrorResponse } from "@/lib/errors";
+
+export const runtime = "nodejs";
+
+export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
+  try {
+    const { id } = await params;
+    await requireContractAccessApi(id);
+
+    const body = searchSchema.parse(await req.json());
+    const hits = await retrieveChunks({
+      contractId: id,
+      query: body.query,
+      k: body.k ?? 10,
+      minScore: 0.4,
+    });
+
+    return NextResponse.json({ results: hits });
+  } catch (err) {
+    return toErrorResponse(err);
+  }
+}
