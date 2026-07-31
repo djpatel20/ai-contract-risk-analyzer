@@ -50,6 +50,7 @@ export const { handlers, auth, signIn, signOut, unstable_update } = NextAuth({
         // "unverified" signal can't be used to enumerate valid addresses.
         if (!user.emailVerified) throw new EmailNotVerified();
 
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         const { passwordHash: _drop, ...safe } = user;
         return safe;
       },
