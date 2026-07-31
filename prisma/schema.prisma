@@ -1,0 +1,364 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ===================== Auth.js (@auth/prisma-adapter 2.11.3) =====================
+
+enum Role {
+  ADMIN
+  USER
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+
+  // Credentials-only fields. Null for pure-OAuth users.
+  passwordHash String?
+  role         Role    @default(USER)
+
+  accounts                Account[]
+  sessions                Session[]
+  emailVerificationTokens EmailVerificationToken[]
+  passwordResetTokens     PasswordResetToken[]
+
+  contracts    Contract[]
+  chatSessions ChatSession[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Account {
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@id([provider, providerAccountId])
+}
+
+// Unused under the JWT session strategy, but the adapter interface requires
+// it. Kept so a future move to strategy:"database" needs no migration.
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// Required by the adapter contract (email/magic-link provider). Not used by us.
+model VerificationToken {
+  identifier String
+  token      String
+  expires    DateTime
+
+  @@id([identifier, token])
+}
+
+// OUR tokens — deliberately separate from Auth.js's VerificationToken so the
+// adapter can never collide with our custom flows. Only the SHA-256 hash is
+// stored, so a DB leak does not yield usable links.
+model EmailVerificationToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expires   DateTime
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  expires   DateTime
+  usedAt    DateTime?
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ===================== Domain =====================
+
+enum ContractStatus {
+  UPLOADED
+  EXTRACTING
+  CHUNKING
+  EMBEDDING
+  READY
+  FAILED
+  NEEDS_OCR
+}
+
+enum SourceFormat {
+  PDF
+  DOCX
+}
+
+enum RiskSeverity {
+  INFO
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum RiskCategory {
+  LIABILITY
+  INDEMNITY
+  TERMINATION
+  PAYMENT
+  IP_OWNERSHIP
+  CONFIDENTIALITY
+  DATA_PRIVACY
+  AUTO_RENEWAL
+  GOVERNING_LAW
+  DISPUTE_RESOLUTION
+  NON_COMPETE
+  WARRANTY
+  FORCE_MAJEURE
+  ASSIGNMENT
+  SLA
+  OTHER
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+/// One logical contract. Owns versions.
+model Contract {
+  id           String         @id @default(uuid()) @db.Uuid
+  userId       String
+  title        String
+  counterparty String?
+  status       ContractStatus @default(UPLOADED)
+  errorMessage String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user         User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  versions     ContractVersion[]
+  chunks       DocumentChunk[]
+  risks        RiskFinding[]
+  summaries    ContractSummary[]
+  chatSessions ChatSession[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([userId, status])
+}
+
+/// One uploaded file + its extracted text. MVP creates exactly one per
+/// contract, but modelling it now avoids a painful migration the first time
+/// a user re-uploads an amended contract.
+model ContractVersion {
+  id            String       @id @default(uuid()) @db.Uuid
+  contractId    String       @db.Uuid
+  versionNumber Int          @default(1)
+  isCurrent     Boolean      @default(true)
+
+  fileName     String
+  fileSize     Int
+  mimeType     String
+  sourceFormat SourceFormat
+  storageKey   String // blob key / local path
+  contentHash  String // sha256 of bytes -> dedupe + cache key
+
+  extractedText String? @db.Text // normalized full text (source of truth for offsets)
+  pageCount     Int?
+  charCount     Int?
+  pageOffsets   Json? // number[]
+
+  extractedAt DateTime?
+  chunkedAt   DateTime?
+  embeddedAt  DateTime?
+
+  createdAt DateTime @default(now())
+
+  contract  Contract          @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  chunks    DocumentChunk[]
+  risks     RiskFinding[]
+  summaries ContractSummary[]
+
+  @@unique([contractId, versionNumber])
+  @@index([contractId, isCurrent])
+  @@index([contentHash])
+}
+
+/// Vector store. `embedding` is invisible to Prisma Client -> raw SQL only.
+model DocumentChunk {
+  id                String @id @default(uuid()) @db.Uuid
+  contractId        String @db.Uuid // denormalized for single-index filtering
+  contractVersionId String @db.Uuid
+
+  chunkIndex Int
+  content    String @db.Text
+  tokenCount Int
+
+  sectionPath String? // "7.2.1"
+  clauseRef   String? // "Clause 7.2.1"
+  heading     String? // "Limitation of Liability"
+  pageStart   Int?
+  pageEnd     Int?
+  charStart   Int
+  charEnd     Int
+  metadata    Json?
+
+  embeddingModel String @default("gemini-embedding-001")
+  embeddingDim   Int    @default(1536)
+  /// pgvector. Prisma CANNOT select or write this field.
+  embedding      Unsupported("vector(1536)")?
+
+  createdAt DateTime @default(now())
+
+  contract  Contract          @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  version   ContractVersion   @relation(fields: [contractVersionId], references: [id], onDelete: Cascade)
+  citations MessageCitation[]
+
+  @@unique([contractVersionId, chunkIndex])
+  @@index([contractId])
+  @@index([contractVersionId])
+  @@index([contractId, sectionPath])
+  // HNSW index on `embedding` is created in raw SQL (see prisma/sql-manual) —
+  // Prisma cannot express it and would try to DROP it on later migrations.
+}
+
+model ContractSummary {
+  id                String @id @default(uuid()) @db.Uuid
+  contractId        String @db.Uuid
+  contractVersionId String @db.Uuid
+
+  model         String
+  promptVersion String // e.g. "summary/v1" -> invalidation key
+
+  executiveSummary String  @db.Text
+  contractType     String?
+  parties          Json // { name, role }[]
+  effectiveDate    String? // keep as text: contracts say "the Effective Date"
+  termDescription  String?
+  renewalTerms     String?
+  governingLaw     String?
+  totalValue       String?
+  keyObligations   Json // { party, obligation, clauseRef }[]
+  keyDates         Json // { label, date, clauseRef }[]
+  sourceChunkIds   String[] @db.Uuid
+
+  inputTokens  Int?
+  outputTokens Int?
+  createdAt    DateTime @default(now())
+
+  contract Contract        @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  version  ContractVersion @relation(fields: [contractVersionId], references: [id], onDelete: Cascade)
+
+  @@unique([contractVersionId, promptVersion])
+  @@index([contractId, createdAt(sort: Desc)])
+}
+
+model RiskFinding {
+  id                String @id @default(uuid()) @db.Uuid
+  contractId        String @db.Uuid
+  contractVersionId String @db.Uuid
+
+  category       RiskCategory
+  severity       RiskSeverity
+  title          String
+  description    String       @db.Text
+  rationale      String?      @db.Text
+  recommendation String?      @db.Text
+  quotedText     String?      @db.Text // verbatim span -> UI can highlight
+  clauseRef      String?
+  pageStart      Int?
+  confidence     Float? // 0..1, model self-report
+  sourceChunkIds String[]     @db.Uuid
+
+  model         String
+  promptVersion String
+  dismissed     Boolean  @default(false)
+  createdAt     DateTime @default(now())
+
+  contract Contract        @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  version  ContractVersion @relation(fields: [contractVersionId], references: [id], onDelete: Cascade)
+
+  @@index([contractId, severity])
+  @@index([contractVersionId, category])
+}
+
+model ChatSession {
+  id         String  @id @default(uuid()) @db.Uuid
+  contractId String  @db.Uuid
+  userId     String
+  title      String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  contract Contract  @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@index([contractId, updatedAt(sort: Desc)])
+  @@index([userId, updatedAt(sort: Desc)])
+}
+
+model Message {
+  id            String      @id @default(uuid()) @db.Uuid
+  chatSessionId String      @db.Uuid
+  role          MessageRole
+  content       String      @db.Text
+  /// AI SDK v7 UIMessage.parts — persisted verbatim so useChat can rehydrate
+  /// tool calls / reasoning / source parts on reload.
+  parts         Json?
+
+  model        String?
+  inputTokens  Int?
+  outputTokens Int?
+  finishReason String?
+  latencyMs    Int?
+
+  createdAt DateTime @default(now())
+
+  session   ChatSession       @relation(fields: [chatSessionId], references: [id], onDelete: Cascade)
+  citations MessageCitation[]
+
+  @@index([chatSessionId, createdAt])
+}
+
+/// Join table so a citation click can jump to the exact chunk.
+model MessageCitation {
+  messageId String @db.Uuid
+  chunkId   String @db.Uuid
+  rank      Int
+  score     Float?
+
+  message Message       @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  chunk   DocumentChunk @relation(fields: [chunkId], references: [id], onDelete: Cascade)
+
+  @@id([messageId, chunkId])
+  @@index([chunkId])
+}
