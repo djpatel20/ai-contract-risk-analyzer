@@ -54,8 +54,7 @@ export async function createContractFromUpload(input: {
   }
 
   const title = input.title?.trim() || file.name.replace(/\.(pdf|docx)$/i, "");
-  const storageKey = `${userId}/${contentHash}-${file.name}`;
-  await putObject(storageKey, bytes);
+  const storageKey = await putObject(`${userId}/${contentHash}-${file.name}`, bytes);
 
   const contract = await prisma.contract.create({
     data: {

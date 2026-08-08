@@ -1,20 +1,35 @@
-// Applies prisma/sql-manual/vector.sql to the local pgvector container.
-// Cross-platform (avoids shell-specific stdin redirection): Node pipes the
-// file contents into `docker compose exec -T db psql` directly.
-import { spawnSync } from "node:child_process";
+// Applies prisma/sql-manual/vector.sql against the DATABASE_URL in .env.
+// Works with any Postgres host (local Docker, Neon, etc.) — no docker dependency.
+import "dotenv/config";
+import { PrismaClient } from "@prisma/client";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const sqlPath = fileURLToPath(new URL("../prisma/sql-manual/vector.sql", import.meta.url));
-const sql = readFileSync(sqlPath, "utf8");
+const prisma = new PrismaClient();
 
-const result = spawnSync(
-  "docker",
-  ["compose", "exec", "-T", "db", "psql", "-U", "contracts", "-d", "contracts"],
-  { input: sql, stdio: ["pipe", "inherit", "inherit"] },
-);
+async function main() {
+  const sqlPath = fileURLToPath(new URL("../prisma/sql-manual/vector.sql", import.meta.url));
+  const rawSql = readFileSync(sqlPath, "utf8");
 
-if (result.status !== 0) {
-  console.error(`apply-vector-sql failed with exit code ${result.status}`);
-  process.exit(result.status ?? 1);
+  const statements = rawSql
+    .split("\n")
+    .filter((line) => !line.trimStart().startsWith("--"))
+    .join("\n")
+    .split(";")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  for (const stmt of statements) {
+    console.log(`Applying: ${stmt.replace(/\n/g, " ").slice(0, 72)}...`);
+    await prisma.$executeRawUnsafe(stmt);
+  }
+
+  console.log("Vector DDL applied successfully.");
 }
+
+main()
+  .catch((err) => {
+    console.error(err);
+    process.exitCode = 1;
+  })
+  .finally(() => prisma.$disconnect());

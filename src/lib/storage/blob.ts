@@ -1,20 +1,16 @@
-import { mkdir, readFile, writeFile, unlink } from "node:fs/promises";
-import { join } from "node:path";
+import { put, del } from "@vercel/blob";
 
-// MVP: local filesystem. Swap for S3/Vercel Blob later behind this same
-// three-function interface — no call site changes needed.
-const UPLOAD_ROOT = join(process.cwd(), ".uploads");
-
-export async function putObject(key: string, data: Buffer): Promise<void> {
-  const path = join(UPLOAD_ROOT, key);
-  await mkdir(join(path, ".."), { recursive: true });
-  await writeFile(path, data);
+export async function putObject(key: string, data: Buffer): Promise<string> {
+  const { url } = await put(key, data, { access: "public" });
+  return url;
 }
 
-export async function getObject(key: string): Promise<Buffer> {
-  return readFile(join(UPLOAD_ROOT, key));
+export async function getObject(url: string): Promise<Buffer> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`Blob fetch failed: ${res.status} ${res.statusText}`);
+  return Buffer.from(await res.arrayBuffer());
 }
 
-export async function deleteObject(key: string): Promise<void> {
-  await unlink(join(UPLOAD_ROOT, key)).catch(() => {});
+export async function deleteObject(url: string): Promise<void> {
+  await del(url).catch(() => {});
 }

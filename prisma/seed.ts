@@ -20,7 +20,7 @@ async function main() {
     },
   });
 
-  console.log(`Seeded admin user: ${admin.email} (password: ${password})`);
+  console.log(`Seeded admin user: ${admin.email}`);
 }
 
 main()
