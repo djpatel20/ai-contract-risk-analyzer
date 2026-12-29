@@ -54,3 +54,27 @@ export function useProcessContract() {
       fetchJson(`/api/contracts/${contractId}/process`, { method: "POST" }),
   });
 }
+
+export function useRenameContract() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ contractId, title }: { contractId: string; title: string }) =>
+      fetchJson<{ contract: { id: string; title: string } }>(`/api/contracts/${contractId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title }),
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["contracts"] }),
+  });
+}
+
+export function useDeleteContract() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (contractId: string) =>
+      fetchJson<{ success: boolean }>(`/api/contracts/${contractId}`, {
+        method: "DELETE",
+      }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["contracts"] }),
+  });
+}

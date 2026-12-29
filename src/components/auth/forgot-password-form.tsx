@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
+import { MailCheck } from "lucide-react";
 
 import { forgotPassword } from "@/actions/auth/forgot-password";
 import { Button } from "@/components/ui/button";
@@ -18,14 +19,15 @@ export function ForgotPasswordForm() {
   const [state, formAction, pending] = useActionState(forgotPassword, initialState);
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Forgot password</CardTitle>
-        <CardDescription>We&apos;ll email you a link to reset it.</CardDescription>
+    <Card className="shadow-sm">
+      <CardHeader className="space-y-1">
+        <CardTitle className="text-xl">Forgot password</CardTitle>
+        <CardDescription>Enter your email and we&apos;ll send you a reset link.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         {state.status === "success" && (
-          <Alert>
+          <Alert className="border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+            <MailCheck className="h-4 w-4" />
             <AlertDescription>{state.message}</AlertDescription>
           </Alert>
         )}
@@ -39,7 +41,14 @@ export function ForgotPasswordForm() {
           <form action={formAction} className="space-y-4">
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
-              <Input id="email" name="email" type="email" autoComplete="email" required />
+              <Input
+                id="email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="you@company.com"
+                required
+              />
               <FieldError messages={state.status === "error" ? state.fieldErrors?.email : undefined} />
             </div>
             <Button type="submit" className="w-full" disabled={pending}>
@@ -49,7 +58,7 @@ export function ForgotPasswordForm() {
         )}
 
         <p className="text-center text-sm text-muted-foreground">
-          <Link href="/login" className="text-foreground hover:underline">
+          <Link href="/login" className="font-medium text-foreground hover:underline">
             Back to log in
           </Link>
         </p>

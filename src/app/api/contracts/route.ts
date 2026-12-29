@@ -1,7 +1,9 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireUserApi } from "@/lib/auth-guards";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { createContractFromUpload } from "@/services/contract-ingest.service";
+import { assertCanUploadContract } from "@/services/billing.service";
 import { toErrorResponse, AppError } from "@/lib/errors";
 
 export const runtime = "nodejs";
@@ -32,6 +34,8 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const user = await requireUserApi();
+    await enforceRateLimit(`upload:${user.id}`, { limit: 20, windowMs: 60 * 60 * 1000 });
+    await assertCanUploadContract(user.id);
 
     const formData = await req.formData();
     const file = formData.get("file");

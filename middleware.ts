@@ -14,6 +14,7 @@ const PUBLIC_PREFIXES = [
   "/terms",
   "/verify-email",
   "/auth-error",
+  "/api/health",
 ];
 const ADMIN_PREFIX = "/admin";
 const DEFAULT_REDIRECT = "/dashboard";

@@ -27,6 +27,23 @@ function mimeToFormat(mimeType: string): SourceFormat {
   throw new UnsupportedFileTypeError();
 }
 
+export function verifyFileMagicBytes(bytes: Buffer, format: SourceFormat): boolean {
+  if (format === "PDF") {
+    return bytes.length >= 5 && bytes.subarray(0, 5).toString("ascii") === "%PDF-";
+  }
+  // DOCX is a ZIP container starting with PK\x03\x04 (or empty/spanned ZIP signatures)
+  return (
+    bytes.length >= 4 &&
+    bytes[0] === 0x50 &&
+    bytes[1] === 0x4b &&
+    (bytes[2] === 0x03 || bytes[2] === 0x05 || bytes[2] === 0x07)
+  );
+}
+
+export function sanitizeFileName(name: string): string {
+  return name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(0, 120) || "contract";
+}
+
 export async function createContractFromUpload(input: {
   userId: string;
   file: File;
@@ -37,12 +54,19 @@ export async function createContractFromUpload(input: {
   if (!ALLOWED_MIME_TYPES.includes(file.type as (typeof ALLOWED_MIME_TYPES)[number])) {
     throw new UnsupportedFileTypeError();
   }
+  if (file.size === 0) {
+    throw new AppError("Uploaded file is empty.", 400);
+  }
   if (file.size > MAX_FILE_SIZE_BYTES) {
     throw new FileTooLargeError();
   }
 
   const sourceFormat = mimeToFormat(file.type);
   const bytes = Buffer.from(await file.arrayBuffer());
+  if (!verifyFileMagicBytes(bytes, sourceFormat)) {
+    throw new AppError("File content does not match the declared PDF/DOCX format.", 400);
+  }
+
   const contentHash = createHash("sha256").update(bytes).digest("hex");
 
   const existing = await prisma.contractVersion.findFirst({
@@ -53,8 +77,9 @@ export async function createContractFromUpload(input: {
     return { contractId: existing.contractId, versionId: existing.id, deduped: true };
   }
 
+  const safeName = sanitizeFileName(file.name);
   const title = input.title?.trim() || file.name.replace(/\.(pdf|docx)$/i, "");
-  const storageKey = await putObject(`${userId}/${contentHash}-${file.name}`, bytes);
+  const storageKey = await putObject(`${userId}/${contentHash}-${safeName}`, bytes);
 
   const contract = await prisma.contract.create({
     data: {

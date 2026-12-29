@@ -47,3 +47,20 @@ export function useAnalyzeRisks(contractId: string) {
     onSuccess: (data) => queryClient.setQueryData(["contracts", contractId, "risks"], data),
   });
 }
+
+export function useToggleRiskDismissed(contractId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ riskId, dismissed }: { riskId: string; dismissed: boolean }) =>
+      fetchJson<{ risk: RiskFinding }>(`/api/contracts/${contractId}/risks/${riskId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ dismissed }),
+      }),
+    onSuccess: ({ risk }) => {
+      queryClient.setQueryData<{ risks: RiskFinding[] }>(["contracts", contractId, "risks"], (prev) =>
+        prev ? { risks: prev.risks.map((r) => (r.id === risk.id ? risk : r)) } : prev,
+      );
+    },
+  });
+}

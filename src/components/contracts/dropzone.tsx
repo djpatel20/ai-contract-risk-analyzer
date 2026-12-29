@@ -4,7 +4,7 @@ import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { UploadCloud, FileText, Loader2 } from "lucide-react";
 import { toast } from "sonner";
-import { useUploadContract, useProcessContract } from "@/hooks/use-contracts";
+import { useUploadContract } from "@/hooks/use-contracts";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -18,9 +18,8 @@ export function Dropzone() {
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const upload = useUploadContract();
-  const process = useProcessContract();
 
-  const busy = upload.isPending || process.isPending;
+  const busy = upload.isPending;
 
   const handleFile = useCallback(
     async (file: File) => {
@@ -31,22 +30,24 @@ export function Dropzone() {
 
       try {
         const { contractId } = await upload.mutateAsync(file);
-        // Kick off processing, then navigate immediately — the detail page
-        // polls status and doesn't need to wait for this to finish.
-        process.mutate(contractId);
+        // Fire with keepalive so navigating away doesn't abort the request.
+        void fetch(`/api/contracts/${contractId}/process`, {
+          method: "POST",
+          keepalive: true,
+        }).catch(() => {});
         router.push(`/contracts/${contractId}`);
       } catch (err) {
         toast.error(err instanceof Error ? err.message : "Upload failed.");
       }
     },
-    [upload, process, router],
+    [upload, router],
   );
 
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed p-16 text-center transition-colors",
-        dragging ? "border-primary bg-accent/50" : "border-muted-foreground/25",
+        "flex flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed border-border p-16 text-center shadow-[4px_4px_0px_0px_var(--border)] transition-colors",
+        dragging ? "bg-primary/25" : "bg-card",
       )}
       onDragOver={(e) => {
         e.preventDefault();

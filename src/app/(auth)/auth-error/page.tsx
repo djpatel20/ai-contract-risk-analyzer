@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AlertTriangle } from "lucide-react";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 
@@ -21,9 +22,12 @@ export default async function AuthErrorPage({
   const message = (error && ERROR_MESSAGES[error]) ?? "Something went wrong while signing you in.";
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Authentication error</CardTitle>
+    <Card className="shadow-sm">
+      <CardHeader className="items-center text-center">
+        <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10 text-destructive">
+          <AlertTriangle className="h-6 w-6" />
+        </div>
+        <CardTitle className="text-xl">Authentication error</CardTitle>
         <CardDescription>{message}</CardDescription>
       </CardHeader>
       <CardContent>

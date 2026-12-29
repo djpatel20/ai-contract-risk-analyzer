@@ -21,15 +21,36 @@ export async function StatsWidget({ userId }: { userId: string }) {
 
   return (
     <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-      <StatCard label="Total contracts" value={String(stats.totalContracts)} icon={FileText} />
-      <StatCard label="Total chats" value={String(stats.totalChats)} icon={MessageSquare} />
-      <StatCard label="Storage used" value={formatBytes(stats.storageUsedBytes)} icon={HardDrive} />
-      <StatCard label="AI tokens used" value={stats.aiTokensUsed.toLocaleString()} icon={Sparkles} />
+      <StatCard
+        label="Total contracts"
+        value={String(stats.totalContracts)}
+        icon={FileText}
+        accentClass="bg-[#60a5fa]"
+      />
+      <StatCard
+        label="Total chats"
+        value={String(stats.totalChats)}
+        icon={MessageSquare}
+        accentClass="bg-[#22d3ee]"
+      />
+      <StatCard
+        label="Storage used"
+        value={formatBytes(stats.storageUsedBytes)}
+        icon={HardDrive}
+        accentClass="bg-[#fbbf24]"
+      />
+      <StatCard
+        label="AI tokens used"
+        value={stats.aiTokensUsed.toLocaleString()}
+        icon={Sparkles}
+        accentClass="bg-[#34d399]"
+      />
       <StatCard
         label="Risk score"
         value={stats.riskScore > 0 ? String(stats.riskScore) : "—"}
         hint={riskLabel(stats.riskScore)}
         icon={ShieldAlert}
+        accentClass="bg-[#f87171]"
       />
     </div>
   );

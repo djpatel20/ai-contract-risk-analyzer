@@ -10,9 +10,11 @@ import { z } from "zod";
 import { retrieveChunks, buildContextBlock } from "@/services/retrieval.service";
 import { appendMessages } from "@/services/chat.service";
 import { requireContractAccessApi } from "@/lib/auth-guards";
+import { prisma } from "@/lib/db";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { CONTRACT_QA_SYSTEM } from "@/lib/ai/prompts";
 import { MODELS } from "@/lib/ai/models";
-import { toErrorResponse } from "@/lib/errors";
+import { AppError, toErrorResponse } from "@/lib/errors";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -35,9 +37,18 @@ function lastUserText(messages: UIMessage[]): string {
 export async function POST(req: Request) {
   try {
     const { chatSessionId, contractId, messages } = Body.parse(await req.json());
-    await requireContractAccessApi(contractId);
+    const { userId } = await requireContractAccessApi(contractId);
+
+    await enforceRateLimit(`chat:${userId}`, { limit: 30, windowMs: 60 * 1000 });
+
+    const session = await prisma.chatSession.findFirst({
+      where: { id: chatSessionId, contractId, userId },
+      select: { id: true },
+    });
+    if (!session) throw new AppError("Chat session not found.", 404);
 
     const question = lastUserText(messages as UIMessage[]);
+    if (!question) throw new AppError("Message cannot be empty.", 400);
 
     const hits = await retrieveChunks({ contractId, query: question, k: 8, minScore: 0.4 });
     const { text: contextBlock, sources } = buildContextBlock(hits);

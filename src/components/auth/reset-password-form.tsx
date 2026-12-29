@@ -2,10 +2,11 @@
 
 import { useActionState } from "react";
 import Link from "next/link";
+import { CheckCircle2 } from "lucide-react";
 
 import { resetPassword } from "@/actions/auth/reset-password";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -19,14 +20,17 @@ export function ResetPasswordForm({ token }: { token: string }) {
 
   if (state.status === "success") {
     return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Password reset</CardTitle>
+      <Card className="shadow-sm">
+        <CardHeader className="items-center text-center">
+          <div className="mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+            <CheckCircle2 className="h-6 w-6" />
+          </div>
+          <CardTitle className="text-xl">Password reset</CardTitle>
           <CardDescription>{state.message}</CardDescription>
         </CardHeader>
         <CardContent>
           <Button asChild className="w-full">
-            <Link href="/login">Log in</Link>
+            <Link href="/login">Continue to log in</Link>
           </Button>
         </CardContent>
       </Card>
@@ -34,9 +38,9 @@ export function ResetPasswordForm({ token }: { token: string }) {
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Reset password</CardTitle>
+    <Card className="shadow-sm">
+      <CardHeader className="space-y-1">
+        <CardTitle className="text-xl">Reset password</CardTitle>
         <CardDescription>Choose a new password for your account.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
@@ -50,16 +54,25 @@ export function ResetPasswordForm({ token }: { token: string }) {
           <input type="hidden" name="token" value={token} />
           <div className="space-y-2">
             <Label htmlFor="password">New password</Label>
-            <Input id="password" name="password" type="password" autoComplete="new-password" required />
+            <PasswordInput
+              id="password"
+              name="password"
+              autoComplete="new-password"
+              placeholder="••••••••••••"
+              required
+            />
+            <p className="text-xs text-muted-foreground">
+              At least 12 characters with uppercase, lowercase, and a number.
+            </p>
             <FieldError messages={state.status === "error" ? state.fieldErrors?.password : undefined} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="confirmPassword">Confirm new password</Label>
-            <Input
+            <PasswordInput
               id="confirmPassword"
               name="confirmPassword"
-              type="password"
               autoComplete="new-password"
+              placeholder="••••••••••••"
               required
             />
             <FieldError

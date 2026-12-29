@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { requireContractAccessApi } from "@/lib/auth-guards";
+import { enforceRateLimit } from "@/lib/rate-limit";
 import { analyzeRisks } from "@/services/risk.service";
 import { toErrorResponse, AppError } from "@/lib/errors";
 
@@ -34,7 +35,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
 export async function POST(req: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
-    await requireContractAccessApi(id);
+    const { userId } = await requireContractAccessApi(id);
+    await enforceRateLimit(`risks:${userId}`, { limit: 20, windowMs: 60 * 60 * 1000 });
     const versionId = await currentVersionId(id);
 
     const force = new URL(req.url).searchParams.get("force") === "true";

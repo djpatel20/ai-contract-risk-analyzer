@@ -5,7 +5,25 @@ import { toast } from "sonner";
 import { useSummary, useGenerateSummary } from "@/hooks/use-analysis";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardAction } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+
+interface PartyItem {
+  name: string;
+  role: string;
+}
+
+interface ObligationItem {
+  party: string;
+  obligation: string;
+  clauseRef?: string;
+}
+
+interface KeyDateItem {
+  label: string;
+  date: string;
+  clauseRef?: string;
+}
 
 export function SummaryCard({ contractId }: { contractId: string }) {
   const { data, isLoading } = useSummary(contractId);
@@ -48,7 +66,7 @@ export function SummaryCard({ contractId }: { contractId: string }) {
         </CardContent>
       )}
       {summary && (
-        <CardContent className="space-y-4">
+        <CardContent className="space-y-5">
           <p className="text-sm leading-relaxed">{summary.executiveSummary}</p>
           <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-3">
             <div>
@@ -76,6 +94,59 @@ export function SummaryCard({ contractId }: { contractId: string }) {
               <dd>{summary.totalValue || "—"}</dd>
             </div>
           </dl>
+
+          {Array.isArray(summary.parties) && summary.parties.length > 0 && (
+            <div className="space-y-2 border-t pt-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Parties
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {(summary.parties as unknown as PartyItem[]).map((p, i) => (
+                  <Badge key={i} variant="secondary">
+                    {p.name} ({p.role})
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {Array.isArray(summary.keyDates) && summary.keyDates.length > 0 && (
+            <div className="space-y-2 border-t pt-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Key dates
+              </h3>
+              <ul className="space-y-1.5 text-sm">
+                {(summary.keyDates as unknown as KeyDateItem[]).map((d, i) => (
+                  <li key={i} className="flex items-baseline justify-between gap-2">
+                    <span className="text-muted-foreground">{d.label}</span>
+                    <span className="font-medium">
+                      {d.date}
+                      {d.clauseRef ? ` (${d.clauseRef})` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {Array.isArray(summary.keyObligations) && summary.keyObligations.length > 0 && (
+            <div className="space-y-2 border-t pt-4">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                Key obligations
+              </h3>
+              <ul className="space-y-2 text-sm">
+                {(summary.keyObligations as unknown as ObligationItem[]).map((o, i) => (
+                  <li key={i} className="rounded-md bg-muted/50 p-2.5">
+                    <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                      <span className="font-medium text-foreground">{o.party}</span>
+                      {o.clauseRef && <span>{o.clauseRef}</span>}
+                    </div>
+                    <p className="mt-1">{o.obligation}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </CardContent>
       )}
     </Card>

@@ -1,7 +1,18 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, ShieldAlert, MessageSquareText, GitCompareArrows } from "lucide-react";
+import {
+  ArrowRight,
+  ShieldAlert,
+  MessageSquareText,
+  GitCompareArrows,
+  Sparkles,
+  FileCheck2,
+  UploadCloud,
+  SearchCheck,
+  CheckCircle2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 
 export const metadata: Metadata = {
@@ -25,9 +36,9 @@ export const metadata: Metadata = {
 const FEATURES = [
   {
     icon: ShieldAlert,
-    title: "Risk detection",
+    title: "Automated risk detection",
     description:
-      "Automatically flags unlimited liability, auto-renewal, hidden fees, missing termination clauses, and more — with severity and a suggested redline.",
+      "Flags unlimited liability, auto-renewal traps, hidden fees, and missing termination clauses — complete with severity ratings and suggested redlines.",
   },
   {
     icon: MessageSquareText,
@@ -37,46 +48,269 @@ const FEATURES = [
   },
   {
     icon: GitCompareArrows,
-    title: "Compare versions",
-    description: "See what changed between contract versions — added, removed, and modified clauses at a glance.",
+    title: "Semantic clause search",
+    description:
+      "Jump straight to indemnity, IP ownership, or governing-law language across long agreements using vector-powered clause retrieval.",
+  },
+];
+
+const STEPS = [
+  {
+    step: "01",
+    icon: UploadCloud,
+    title: "Upload PDF or DOCX",
+    description: "Drop any MSA, NDA, SaaS agreement, or vendor contract up to 25MB.",
+  },
+  {
+    step: "02",
+    icon: SearchCheck,
+    title: "AI extracts & scores risks",
+    description: "Clauses are chunked, indexed with pgvector, and audited against legal risk patterns.",
+  },
+  {
+    step: "03",
+    icon: FileCheck2,
+    title: "Review, chat & redline",
+    description: "Inspect executive summaries, ask follow-up questions, and export redline wording.",
+  },
+];
+
+const SAMPLE_FINDINGS = [
+  {
+    clause: "Section 9.2 · Limitation of Liability",
+    severity: "Critical",
+    badgeClass: "bg-destructive/15 text-destructive border-destructive/30",
+    summary: "Uncapped indemnification for third-party IP claims with no mutual liability cap.",
+  },
+  {
+    clause: "Section 4.1 · Term & Auto-Renewal",
+    severity: "High",
+    badgeClass: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
+    summary: "12-month automatic renewal requiring 90 days prior written notice to cancel.",
+  },
+  {
+    clause: "Section 6.4 · Payment Terms",
+    severity: "Medium",
+    badgeClass: "bg-sky-500/15 text-sky-700 dark:text-sky-400 border-sky-500/30",
+    summary: "Net-15 payment terms with 2.0% monthly late fee and unilateral price-increase clause.",
   },
 ];
 
 export default function LandingPage() {
   return (
-    <div className="mx-auto max-w-6xl px-4">
-      <section className="flex flex-col items-center gap-6 py-24 text-center">
-        <h1 className="max-w-3xl text-4xl font-bold tracking-tight sm:text-6xl">
-          Understand any contract in minutes, not hours
-        </h1>
-        <p className="max-w-2xl text-lg text-muted-foreground">
-          Upload a PDF or DOCX contract and get an AI-generated summary, a risk report, and a chat
-          interface grounded in the actual document — never a hallucinated clause.
-        </p>
-        <div className="flex gap-3">
-          <Button size="lg" asChild>
-            <Link href="/register">
-              Get started free <ArrowRight className="ml-1 h-4 w-4" />
-            </Link>
-          </Button>
-          <Button size="lg" variant="outline" asChild>
-            <Link href="/pricing">See pricing</Link>
-          </Button>
-        </div>
-      </section>
+    <div className="relative overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(var(--border)_1px,transparent_1px)] [background-size:24px_24px] opacity-[0.06]"
+      />
 
-      <section className="grid gap-6 pb-24 sm:grid-cols-3">
-        {FEATURES.map((feature) => (
-          <Card key={feature.title}>
-            <CardHeader>
-              <feature.icon className="mb-2 h-6 w-6 text-primary" />
-              <CardTitle>{feature.title}</CardTitle>
-              <CardDescription>{feature.description}</CardDescription>
-            </CardHeader>
-            <CardContent />
+      <div className="mx-auto max-w-6xl px-4">
+        {/* Hero */}
+        <section className="flex flex-col items-center gap-6 pb-16 pt-20 text-center sm:pt-24">
+          <Badge className="gap-1.5 px-3.5 py-1 text-xs font-bold uppercase tracking-wide">
+            <Sparkles className="h-3.5 w-3.5" />
+            AI-Powered Contract Intelligence
+          </Badge>
+
+          <h1 className="max-w-3xl text-4xl font-extrabold tracking-tight sm:text-6xl">
+            Understand any contract in{" "}
+            <span className="inline-block -rotate-1 rounded-md border-2 border-border bg-primary px-3 py-0.5 text-primary-foreground shadow-[4px_4px_0px_0px_var(--border)]">
+              minutes
+            </span>
+            , not hours
+          </h1>
+
+          <p className="max-w-2xl text-base text-muted-foreground sm:text-lg">
+            Upload a PDF or DOCX contract and get an executive summary, a clause-by-clause risk
+            report, and an AI chat grounded in the actual document — never a hallucinated clause.
+          </p>
+
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+            <Button size="lg" asChild>
+              <Link href="/register">
+                Get started free <ArrowRight className="ml-1.5 h-4 w-4" />
+              </Link>
+            </Button>
+            <Button size="lg" variant="outline" asChild>
+              <Link href="/pricing">See pricing</Link>
+            </Button>
+          </div>
+
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-2 text-xs text-muted-foreground">
+            <span className="flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+              PDF &amp; DOCX up to 25MB
+            </span>
+            <span className="flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+              Exact clause citations
+            </span>
+            <span className="flex items-center gap-1.5">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+              Suggested redline language
+            </span>
+          </div>
+        </section>
+
+        {/* Neubrutalist Ticker Strip */}
+        <section className="pb-14">
+          <div className="flex flex-wrap items-center justify-center gap-3 rounded-lg border-2 border-border bg-secondary px-4 py-3 text-xs font-extrabold uppercase tracking-wider text-[#111111] shadow-[4px_4px_0px_0px_var(--border)] sm:justify-between">
+            <span>Zero Hallucinations</span>
+            <span>&bull;</span>
+            <span>Verbatim Clause Citations</span>
+            <span>&bull;</span>
+            <span>PDF &amp; DOCX Support</span>
+            <span>&bull;</span>
+            <span>Instant Risk Score</span>
+            <span>&bull;</span>
+            <span>Razorpay Pro Ready</span>
+          </div>
+        </section>
+
+        {/* Product preview mockup */}
+        <section className="pb-24">
+          <div className="overflow-hidden rounded-lg border-2 border-border bg-card shadow-[6px_6px_0px_0px_var(--border)]">
+            <div className="flex items-center justify-between border-b-2 border-border bg-accent px-4 py-2.5 text-[#111111]">
+              <div className="flex items-center gap-2">
+                <span className="h-3 w-3 rounded-full border-2 border-[#111111] bg-[#ff3b5c]" />
+                <span className="h-3 w-3 rounded-full border-2 border-[#111111] bg-[#ffd84d]" />
+                <span className="h-3 w-3 rounded-full border-2 border-[#111111] bg-[#a3e635]" />
+              </div>
+              <span className="font-mono text-xs font-bold">
+                contract-risk-analyzer / report
+              </span>
+              <Badge variant="outline" className="bg-white text-[#111111] text-[10px]">
+                LIVE PREVIEW
+              </Badge>
+            </div>
+            <div className="p-4 sm:p-6">
+            <div className="flex flex-col justify-between gap-4 border-b-2 border-border pb-4 sm:flex-row sm:items-center">
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-extrabold">Master_Services_Agreement_2026.pdf</span>
+                  <Badge variant="secondary" className="text-[11px]">
+                    READY
+                  </Badge>
+                </div>
+                <p className="text-xs font-medium text-muted-foreground">
+                  34 clauses indexed &middot; 3 risk findings &middot; Grounded RAG active
+                </p>
+              </div>
+              <div className="flex items-center gap-3 rounded-md border-2 border-border bg-primary/30 px-3.5 py-2 shadow-[2px_2px_0px_0px_var(--border)]">
+                <div className="text-right">
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
+                    Risk Score
+                  </p>
+                  <p className="text-lg font-extrabold leading-none">68 / 100</p>
+                </div>
+                <Badge variant="destructive">
+                  High Risk
+                </Badge>
+              </div>
+            </div>
+
+            <div className="mt-4 grid gap-4 sm:grid-cols-3">
+              {SAMPLE_FINDINGS.map((finding) => (
+                <div
+                  key={finding.clause}
+                  className="flex flex-col justify-between gap-2 rounded-md border-2 border-border bg-background p-4 shadow-[3px_3px_0px_0px_var(--border)]"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-muted-foreground">
+                      {finding.clause}
+                    </span>
+                    <Badge variant="outline" className={finding.badgeClass}>
+                      {finding.severity}
+                    </Badge>
+                  </div>
+                  <p className="text-sm font-medium leading-relaxed">{finding.summary}</p>
+                </div>
+              ))}
+            </div>
+            </div>
+          </div>
+        </section>
+
+        {/* How it works */}
+        <section className="pb-24">
+          <div className="mb-10 text-center">
+            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">How it works</h2>
+            <p className="mt-2 text-muted-foreground">
+              From raw legal PDF to actionable risk report in under a minute.
+            </p>
+          </div>
+          <div className="grid gap-6 sm:grid-cols-3">
+            {STEPS.map((item) => (
+              <Card key={item.step} className="relative overflow-hidden">
+                <CardHeader>
+                  <div className="mb-2 flex items-center justify-between">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-md border-2 border-border bg-secondary text-secondary-foreground shadow-[2px_2px_0px_0px_var(--border)]">
+                      <item.icon className="h-5 w-5" />
+                    </div>
+                    <span className="font-mono text-xs font-bold text-muted-foreground">
+                      STEP {item.step}
+                    </span>
+                  </div>
+                  <CardTitle className="text-lg font-extrabold">{item.title}</CardTitle>
+                  <CardDescription>{item.description}</CardDescription>
+                </CardHeader>
+              </Card>
+            ))}
+          </div>
+        </section>
+
+        {/* Features */}
+        <section className="pb-24">
+          <div className="mb-10 text-center">
+            <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+              Built for fast, accurate contract review
+            </h2>
+            <p className="mt-2 text-muted-foreground">
+              Every answer and risk finding is anchored directly to clauses in your document.
+            </p>
+          </div>
+          <div className="grid gap-6 sm:grid-cols-3">
+            {FEATURES.map((feature) => (
+              <Card key={feature.title}>
+                <CardHeader>
+                  <div className="mb-2 flex h-10 w-10 items-center justify-center rounded-md border-2 border-border bg-accent text-accent-foreground shadow-[2px_2px_0px_0px_var(--border)]">
+                    <feature.icon className="h-5 w-5" />
+                  </div>
+                  <CardTitle className="text-lg font-extrabold">{feature.title}</CardTitle>
+                  <CardDescription>{feature.description}</CardDescription>
+                </CardHeader>
+                <CardContent />
+              </Card>
+            ))}
+          </div>
+        </section>
+
+        {/* Bottom CTA */}
+        <section className="pb-24">
+          <Card className="bg-primary text-primary-foreground shadow-[6px_6px_0px_0px_var(--border)]">
+            <CardContent className="flex flex-col items-center justify-between gap-6 p-8 text-center sm:flex-row sm:p-10 sm:text-left">
+              <div className="space-y-1.5">
+                <h2 className="text-2xl font-extrabold tracking-tight">
+                  Ready to review contracts faster?
+                </h2>
+                <p className="font-medium text-primary-foreground/80">
+                  Create a free account and analyze your first agreement in minutes.
+                </p>
+              </div>
+              <div className="flex shrink-0 flex-wrap gap-3">
+                <Button size="lg" variant="outline" asChild>
+                  <Link href="/register">
+                    Create free account <ArrowRight className="ml-1.5 h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button size="lg" variant="secondary" asChild>
+                  <Link href="/docs">Read docs</Link>
+                </Button>
+              </div>
+            </CardContent>
           </Card>
-        ))}
-      </section>
+        </section>
+      </div>
     </div>
   );
 }

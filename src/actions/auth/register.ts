@@ -41,14 +41,10 @@ export async function register(_prev: ActionState, formData: FormData): Promise<
 
   // Uniform response regardless of existence — no account enumeration. Real
   // branches still run so the happy path isn't distinguishable by timing.
+  // Note: never attach a password to an existing OAuth-only account here;
+  // an unauthenticated attacker could otherwise take over the account.
   if (existing) {
-    if (!existing.passwordHash) {
-      // OAuth-only account: attach a password instead of erroring.
-      await prisma.user.update({
-        where: { id: existing.id },
-        data: { passwordHash: await hash(password, 12), name },
-      });
-    } else if (!existing.emailVerified) {
+    if (existing.passwordHash && !existing.emailVerified) {
       const token = await issueEmailVerificationToken(existing.id);
       await sendVerificationEmail({ to: email, name, token });
     }
