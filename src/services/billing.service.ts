@@ -3,7 +3,7 @@ import Razorpay from "razorpay";
 import { prisma } from "@/lib/db";
 import { AppError } from "@/lib/errors";
 
-export const PRO_PRICE_INR = 999;
+export const PRO_PRICE_INR = 199;
 export const PRO_PRICE_PAISE = PRO_PRICE_INR * 100;
 export const PRO_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
 export const FREE_MONTHLY_CONTRACT_LIMIT = 3;

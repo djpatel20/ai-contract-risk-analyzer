@@ -11,7 +11,7 @@ export function MarketingFooter() {
   return (
     <footer className="border-t">
       <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground sm:flex-row">
-        <p>&copy; {new Date().getFullYear()} Contract Risk Analyzer.</p>
+        <p>&copy; {new Date().getFullYear()} ClauseGuard.</p>
         <nav className="flex gap-6">
           {FOOTER_LINKS.map((link) => (
             <Link key={link.href} href={link.href} className="hover:text-foreground">

@@ -16,18 +16,18 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 
 export const metadata: Metadata = {
-  title: "AI Contract Risk Analyzer — Understand any contract in minutes",
+  title: "ClauseGuard — Understand any contract in minutes",
   description:
     "Upload legal contracts and get an instant AI-powered summary, risk analysis, and chat interface backed by retrieval-augmented generation.",
   openGraph: {
-    title: "AI Contract Risk Analyzer",
+    title: "ClauseGuard",
     description:
       "Upload legal contracts and get an instant AI-powered summary, risk analysis, and chat interface.",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
-    title: "AI Contract Risk Analyzer",
+    title: "ClauseGuard",
     description:
       "Upload legal contracts and get an instant AI-powered summary, risk analysis, and chat interface.",
   },
@@ -105,8 +105,26 @@ export default function LandingPage() {
       />
 
       <div className="mx-auto max-w-6xl px-4">
+        {/* January 2027 Offer Banner */}
+        <div className="pt-6">
+          <Link
+            href="/pricing"
+            className="flex flex-wrap items-center justify-center gap-2 rounded-lg border-2 border-border bg-accent px-4 py-2.5 text-center text-xs font-extrabold tracking-wide text-[#0f172a] shadow-[4px_4px_0px_0px_var(--border)] transition-transform hover:-translate-y-0.5 sm:text-sm"
+          >
+            <span className="rounded border-2 border-[#0f172a] bg-white px-2 py-0.5 text-[11px] uppercase">
+              Jan 2027 Offer
+            </span>
+            <span>
+              New Year Launch Special: Unlimited Pro Contract Audits at{" "}
+              <span className="underline decoration-2 underline-offset-4">₹199 / 30 days</span>{" "}
+              (80% off ₹999)
+            </span>
+            <ArrowRight className="h-4 w-4 shrink-0" />
+          </Link>
+        </div>
+
         {/* Hero */}
-        <section className="flex flex-col items-center gap-6 pb-16 pt-20 text-center sm:pt-24">
+        <section className="flex flex-col items-center gap-6 pb-16 pt-14 text-center sm:pt-18">
           <Badge className="gap-1.5 px-3.5 py-1 text-xs font-bold uppercase tracking-wide">
             <Sparkles className="h-3.5 w-3.5" />
             AI-Powered Contract Intelligence
@@ -177,7 +195,7 @@ export default function LandingPage() {
                 <span className="h-3 w-3 rounded-full border-2 border-[#111111] bg-[#a3e635]" />
               </div>
               <span className="font-mono text-xs font-bold">
-                contract-risk-analyzer / report
+                clauseguard / report
               </span>
               <Badge variant="outline" className="bg-white text-[#111111] text-[10px]">
                 LIVE PREVIEW

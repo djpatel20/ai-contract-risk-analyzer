@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Simple, transparent pricing for the AI Contract Risk Analyzer.",
+  description: "Simple, transparent pricing for ClauseGuard.",
 };
 
 const PLANS = [
@@ -25,7 +25,7 @@ const PLANS = [
   },
   {
     name: "Pro",
-    price: "₹999",
+    price: "₹199",
     period: "/ 30 days",
     description: "For professionals and teams reviewing contracts regularly.",
     features: [

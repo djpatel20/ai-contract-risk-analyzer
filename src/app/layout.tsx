@@ -15,8 +15,8 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "AI Contract Risk Analyzer",
-    template: "%s | AI Contract Risk Analyzer",
+    default: "ClauseGuard — AI Contract Risk Analyzer",
+    template: "%s | ClauseGuard",
   },
   description:
     "Upload legal contracts, get AI-powered risk analysis, and chat with your contracts using retrieval-augmented generation.",

@@ -13,7 +13,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         className="mb-8 flex items-center gap-2.5 rounded-md border-2 border-border bg-primary px-4 py-2 text-sm font-extrabold text-primary-foreground shadow-[3px_3px_0px_0px_var(--border)] transition-all hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-[4px_4px_0px_0px_var(--border)]"
       >
         <FileSearch className="h-4 w-4" />
-        <span>Contract Risk Analyzer</span>
+        <span>ClauseGuard</span>
       </Link>
       <div className="w-full max-w-md">{children}</div>
       <p className="mt-8 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-muted-foreground">

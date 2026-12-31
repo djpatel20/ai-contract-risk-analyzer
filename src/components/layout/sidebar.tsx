@@ -20,7 +20,7 @@ export function Sidebar({ isAdmin }: { isAdmin: boolean }) {
         <span className="flex h-8 w-8 items-center justify-center rounded-md border-2 border-border bg-primary text-primary-foreground shadow-[2px_2px_0px_0px_var(--border)]">
           <FileSearch className="h-4 w-4" />
         </span>
-        <span>Contract Risk</span>
+        <span>ClauseGuard</span>
       </Link>
 
       <nav className="flex flex-1 flex-col gap-2">

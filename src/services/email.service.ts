@@ -79,7 +79,7 @@ function renderEmailLayout(args: {
           <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:520px;background-color:#ffffff;border:1px solid #e4e4e7;border-radius:12px;overflow:hidden;">
             <tr>
               <td style="padding:24px 32px;border-bottom:1px solid #f4f4f5;background-color:#fafafa;">
-                <span style="font-size:15px;font-weight:600;letter-spacing:-0.01em;color:#18181b;">Contract Risk Analyzer</span>
+                <span style="font-size:15px;font-weight:600;letter-spacing:-0.01em;color:#18181b;">ClauseGuard</span>
               </td>
             </tr>
             <tr>
@@ -116,13 +116,13 @@ export async function sendVerificationEmail(args: { to: string; name: string; to
   const url = `${appUrl()}/verify-email?token=${args.token}`;
   await getTransport().send({
     to: args.to,
-    subject: "Verify your email — Contract Risk Analyzer",
+    subject: "Verify your email — ClauseGuard",
     text: `Hi ${args.name},\n\nVerify your email by opening the link below:\n\n${url}\n\nThis link expires in 24 hours. If you didn't create an account, you can safely ignore this email.`,
     html: renderEmailLayout({
-      preheader: "Confirm your email address to activate your Contract Risk Analyzer account.",
+      preheader: "Confirm your email address to activate your ClauseGuard account.",
       heading: "Verify your email address",
       greeting: `Hi ${args.name},`,
-      body: "Thanks for signing up for Contract Risk Analyzer. Confirm your email address below to activate your account and start analyzing contracts.",
+      body: "Thanks for signing up for ClauseGuard. Confirm your email address below to activate your account and start analyzing contracts.",
       ctaLabel: "Verify email address",
       ctaUrl: url,
       expiryNote: "This verification link expires in 24 hours.",
@@ -135,13 +135,13 @@ export async function sendPasswordResetEmail(args: { to: string; name: string; t
   const url = `${appUrl()}/reset-password?token=${args.token}`;
   await getTransport().send({
     to: args.to,
-    subject: "Reset your password — Contract Risk Analyzer",
+    subject: "Reset your password — ClauseGuard",
     text: `Hi ${args.name},\n\nReset your password by opening the link below:\n\n${url}\n\nThis link expires in 1 hour. If you didn't request this, you can safely ignore this email.`,
     html: renderEmailLayout({
-      preheader: "Use this link to reset your Contract Risk Analyzer password.",
+      preheader: "Use this link to reset your ClauseGuard password.",
       heading: "Reset your password",
       greeting: `Hi ${args.name},`,
-      body: "We received a request to reset the password for your Contract Risk Analyzer account. Click the button below to choose a new password.",
+      body: "We received a request to reset the password for your ClauseGuard account. Click the button below to choose a new password.",
       ctaLabel: "Reset password",
       ctaUrl: url,
       expiryNote: "This password reset link expires in 1 hour.",

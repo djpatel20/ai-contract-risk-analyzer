@@ -90,7 +90,7 @@ export function BillingCard({
         key: data.keyId,
         amount: data.amountPaise,
         currency: data.currency,
-        name: "Contract Risk Analyzer",
+        name: "ClauseGuard",
         description: "Pro Plan (30 days · Unlimited contracts)",
         order_id: data.orderId,
         prefill: {
@@ -148,7 +148,7 @@ export function BillingCard({
               ) : (
                 <Sparkles className="mr-2 h-4 w-4" />
               )}
-              Upgrade to Pro · ₹999
+              Upgrade to Pro · ₹199
             </Button>
           )}
         </CardHeader>
