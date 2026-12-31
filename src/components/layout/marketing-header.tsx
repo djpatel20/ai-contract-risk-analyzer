@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { FileSearch, Menu } from "lucide-react";
+import { Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { BrandIcon } from "@/components/layout/brand-icon";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import {
   DropdownMenu,
@@ -19,9 +20,7 @@ export function MarketingHeader() {
     <header className="sticky top-0 z-40 border-b-2 border-border bg-background">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <Link href="/" className="flex items-center gap-2.5 font-extrabold tracking-tight">
-          <span className="flex h-8 w-8 items-center justify-center rounded-md border-2 border-border bg-primary text-primary-foreground shadow-[2px_2px_0px_0px_var(--border)]">
-            <FileSearch className="h-4 w-4" />
-          </span>
+          <BrandIcon className="h-8 w-8" />
           <span>ClauseGuard</span>
         </Link>
 

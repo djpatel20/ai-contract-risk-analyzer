@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import type { Metadata } from "next";
 import {
   ArrowRight,
@@ -10,6 +11,9 @@ import {
   UploadCloud,
   SearchCheck,
   CheckCircle2,
+  Briefcase,
+  Rocket,
+  Building2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -96,6 +100,27 @@ const SAMPLE_FINDINGS = [
   },
 ];
 
+const AUDIENCE = [
+  {
+    icon: Briefcase,
+    title: "Freelancers & Consultants",
+    description:
+      "Spot one-sided IP grabs, Net-60 payment traps, and unlimited indemnity before signing client MSAs.",
+  },
+  {
+    icon: Rocket,
+    title: "Startup Founders",
+    description:
+      "Review SaaS vendor agreements, NDAs, and enterprise pilot contracts in minutes without waiting days on legal.",
+  },
+  {
+    icon: Building2,
+    title: "Agencies & Ops Teams",
+    description:
+      "Catch auto-renewal windows, hidden cancellation fees, and scope-creep clauses across every client deal.",
+  },
+];
+
 export default function LandingPage() {
   return (
     <div className="relative overflow-hidden">
@@ -124,49 +149,64 @@ export default function LandingPage() {
         </div>
 
         {/* Hero */}
-        <section className="flex flex-col items-center gap-6 pb-16 pt-14 text-center sm:pt-18">
-          <Badge className="gap-1.5 px-3.5 py-1 text-xs font-bold uppercase tracking-wide">
-            <Sparkles className="h-3.5 w-3.5" />
-            AI-Powered Contract Intelligence
-          </Badge>
+        <section className="grid items-center gap-10 pb-16 pt-12 lg:grid-cols-12 lg:pt-16">
+          <div className="flex flex-col items-center gap-6 text-center lg:col-span-7 lg:items-start lg:text-left">
+            <Badge className="gap-1.5 px-3.5 py-1 text-xs font-bold uppercase tracking-wide">
+              <Sparkles className="h-3.5 w-3.5" />
+              AI-Powered Contract Intelligence
+            </Badge>
 
-          <h1 className="max-w-3xl text-4xl font-extrabold tracking-tight sm:text-6xl">
-            Understand any contract in{" "}
-            <span className="inline-block -rotate-1 rounded-md border-2 border-border bg-primary px-3 py-0.5 text-primary-foreground shadow-[4px_4px_0px_0px_var(--border)]">
-              minutes
-            </span>
-            , not hours
-          </h1>
+            <h1 className="max-w-3xl text-4xl font-extrabold tracking-tight sm:text-5xl xl:text-6xl">
+              Understand any contract in{" "}
+              <span className="inline-block -rotate-1 rounded-md border-2 border-border bg-primary px-3 py-0.5 text-primary-foreground shadow-[4px_4px_0px_0px_var(--border)]">
+                minutes
+              </span>
+              , not hours
+            </h1>
 
-          <p className="max-w-2xl text-base text-muted-foreground sm:text-lg">
-            Upload a PDF or DOCX contract and get an executive summary, a clause-by-clause risk
-            report, and an AI chat grounded in the actual document — never a hallucinated clause.
-          </p>
+            <p className="max-w-2xl text-base text-muted-foreground sm:text-lg">
+              Upload a PDF or DOCX contract and get an executive summary, a clause-by-clause risk
+              report, and an AI chat grounded in the actual document — never a hallucinated clause.
+            </p>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
-            <Button size="lg" asChild>
-              <Link href="/register">
-                Get started free <ArrowRight className="ml-1.5 h-4 w-4" />
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" asChild>
-              <Link href="/pricing">See pricing</Link>
-            </Button>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1 lg:justify-start">
+              <Button size="lg" asChild>
+                <Link href="/register">
+                  Get started free <ArrowRight className="ml-1.5 h-4 w-4" />
+                </Link>
+              </Button>
+              <Button size="lg" variant="outline" asChild>
+                <Link href="/pricing">See pricing</Link>
+              </Button>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-2 text-xs text-muted-foreground lg:justify-start">
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                PDF &amp; DOCX up to 25MB
+              </span>
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                Exact clause citations
+              </span>
+              <span className="flex items-center gap-1.5">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                Suggested redline language
+              </span>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 pt-2 text-xs text-muted-foreground">
-            <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-              PDF &amp; DOCX up to 25MB
-            </span>
-            <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-              Exact clause citations
-            </span>
-            <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-              Suggested redline language
-            </span>
+          <div className="lg:col-span-5">
+            <div className="overflow-hidden rounded-lg border-2 border-border bg-card shadow-[6px_6px_0px_0px_var(--border)]">
+              <Image
+                src="/images/hero-contract-audit.jpg"
+                alt="ClauseGuard AI contract risk audit illustration"
+                width={900}
+                height={700}
+                priority
+                className="h-auto w-full object-cover"
+              />
+            </div>
           </div>
         </section>
 
@@ -300,6 +340,50 @@ export default function LandingPage() {
                 <CardContent />
               </Card>
             ))}
+          </div>
+        </section>
+
+        {/* Audience Section */}
+        <section className="pb-24">
+          <div className="grid items-center gap-8 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <div className="overflow-hidden rounded-lg border-2 border-border bg-card shadow-[6px_6px_0px_0px_var(--border)]">
+                <Image
+                  src="/images/audience-founders.jpg"
+                  alt="Founders and freelancers reviewing contracts with ClauseGuard"
+                  width={900}
+                  height={700}
+                  className="h-auto w-full object-cover"
+                />
+              </div>
+            </div>
+            <div className="space-y-6 lg:col-span-7">
+              <div>
+                <h2 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
+                  Built for people who sign fast
+                </h2>
+                <p className="mt-2 text-muted-foreground">
+                  Whether you&apos;re closing a freelance retainer or signing an enterprise MSA, know
+                  the risks before you put your signature on it.
+                </p>
+              </div>
+              <div className="grid gap-4">
+                {AUDIENCE.map((item) => (
+                  <div
+                    key={item.title}
+                    className="flex items-start gap-4 rounded-lg border-2 border-border bg-card p-4 shadow-[3px_3px_0px_0px_var(--border)]"
+                  >
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-md border-2 border-border bg-primary text-primary-foreground shadow-[2px_2px_0px_0px_var(--border)]">
+                      <item.icon className="h-5 w-5" />
+                    </div>
+                    <div>
+                      <h3 className="font-extrabold">{item.title}</h3>
+                      <p className="text-sm text-muted-foreground">{item.description}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 

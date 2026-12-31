@@ -46,21 +46,25 @@ export function LoginForm() {
     setFormError(null);
     setUnverifiedEmail(null);
     setSubmitting(true);
-    const result = await signIn("credentials", { ...values, redirect: false });
-    setSubmitting(false);
-
-    if (result?.error) {
-      if (result.code === "email_not_verified") {
-        setUnverifiedEmail(values.email);
+    try {
+      const result = await signIn("credentials", { ...values, redirect: false });
+      if (result?.error) {
+        if (result.code === "email_not_verified") {
+          setUnverifiedEmail(values.email);
+        }
+        setFormError(
+          (result.code && ERROR_MESSAGES[result.code]) ?? "Something went wrong. Please try again.",
+        );
+        return;
       }
-      setFormError(
-        (result.code && ERROR_MESSAGES[result.code]) ?? "Something went wrong. Please try again.",
-      );
-      return;
-    }
 
-    router.push(callbackUrl);
-    router.refresh();
+      router.push(callbackUrl);
+      router.refresh();
+    } catch {
+      setFormError("Network error. Please check your connection and try again.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (

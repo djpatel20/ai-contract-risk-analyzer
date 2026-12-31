@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { FileSearch, LayoutDashboard, FileText, Settings, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, FileText, Settings, ShieldCheck } from "lucide-react";
+import { BrandIcon } from "@/components/layout/brand-icon";
 import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
@@ -17,9 +18,7 @@ export function Sidebar({ isAdmin }: { isAdmin: boolean }) {
   return (
     <div className="flex h-full flex-col gap-4 p-4">
       <Link href="/dashboard" className="flex items-center gap-2.5 px-1 py-1 font-extrabold tracking-tight">
-        <span className="flex h-8 w-8 items-center justify-center rounded-md border-2 border-border bg-primary text-primary-foreground shadow-[2px_2px_0px_0px_var(--border)]">
-          <FileSearch className="h-4 w-4" />
-        </span>
+        <BrandIcon className="h-8 w-8" />
         <span>ClauseGuard</span>
       </Link>
 

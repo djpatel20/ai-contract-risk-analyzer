@@ -42,7 +42,15 @@ export async function resendVerification(
 
   if (user?.passwordHash && !user.emailVerified) {
     const token = await issueEmailVerificationToken(user.id);
-    await sendVerificationEmail({ to: email, name: user.name ?? "there", token });
+    try {
+      await sendVerificationEmail({ to: email, name: user.name ?? "there", token });
+    } catch (err) {
+      console.error("Failed to resend verification email:", err);
+      return {
+        status: "error",
+        message: "Unable to send verification email right now. Please try again shortly.",
+      };
+    }
   }
 
   return { status: "success", message: GENERIC_MESSAGE };

@@ -41,7 +41,15 @@ export async function forgotPassword(_prev: ActionState, formData: FormData): Pr
 
   if (user?.passwordHash) {
     const token = await issuePasswordResetToken(user.id);
-    await sendPasswordResetEmail({ to: email, name: user.name ?? "there", token });
+    try {
+      await sendPasswordResetEmail({ to: email, name: user.name ?? "there", token });
+    } catch (err) {
+      console.error("Failed to send password reset email:", err);
+      return {
+        status: "error",
+        message: "Unable to send reset email right now. Please try again shortly.",
+      };
+    }
   }
 
   return { status: "success", message: GENERIC_MESSAGE };

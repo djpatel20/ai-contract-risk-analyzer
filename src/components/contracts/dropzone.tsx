@@ -2,10 +2,12 @@
 
 import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { UploadCloud, FileText, Loader2 } from "lucide-react";
+import Link from "next/link";
+import { UploadCloud, FileText, Loader2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { useUploadContract } from "@/hooks/use-contracts";
 import { Button } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 
 const ACCEPTED_TYPES = [
@@ -17,12 +19,14 @@ export function Dropzone() {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+  const [limitReached, setLimitReached] = useState(false);
   const upload = useUploadContract();
 
   const busy = upload.isPending;
 
   const handleFile = useCallback(
     async (file: File) => {
+      setLimitReached(false);
       if (!ACCEPTED_TYPES.includes(file.type)) {
         toast.error("Only PDF and DOCX files are supported.");
         return;
@@ -37,18 +41,36 @@ export function Dropzone() {
         }).catch(() => {});
         router.push(`/contracts/${contractId}`);
       } catch (err) {
-        toast.error(err instanceof Error ? err.message : "Upload failed.");
+        const message = err instanceof Error ? err.message : "Upload failed.";
+        if (message.toLowerCase().includes("free plan limit")) {
+          setLimitReached(true);
+        }
+        toast.error(message);
       }
     },
     [upload, router],
   );
 
   return (
-    <div
-      className={cn(
-        "flex flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed border-border p-16 text-center shadow-[4px_4px_0px_0px_var(--border)] transition-colors",
-        dragging ? "bg-primary/25" : "bg-card",
+    <div className="space-y-4">
+      {limitReached && (
+        <Alert variant="destructive">
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+            <span>Free plan limit reached (3 contracts / 30 days). Upgrade to Pro for unlimited uploads.</span>
+            <Button size="sm" asChild>
+              <Link href="/settings/billing">
+                <Sparkles className="mr-1.5 h-3.5 w-3.5" />
+                Upgrade · ₹199
+              </Link>
+            </Button>
+          </AlertDescription>
+        </Alert>
       )}
+      <div
+        className={cn(
+          "flex flex-col items-center justify-center gap-4 rounded-lg border-2 border-dashed border-border p-16 text-center shadow-[4px_4px_0px_0px_var(--border)] transition-colors",
+          dragging ? "bg-primary/25" : "bg-card",
+        )}
       onDragOver={(e) => {
         e.preventDefault();
         setDragging(true);
@@ -84,6 +106,7 @@ export function Dropzone() {
           if (file) void handleFile(file);
         }}
       />
+      </div>
     </div>
   );
 }

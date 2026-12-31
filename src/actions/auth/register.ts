@@ -46,7 +46,15 @@ export async function register(_prev: ActionState, formData: FormData): Promise<
   if (existing) {
     if (existing.passwordHash && !existing.emailVerified) {
       const token = await issueEmailVerificationToken(existing.id);
-      await sendVerificationEmail({ to: email, name, token });
+      try {
+        await sendVerificationEmail({ to: email, name, token });
+      } catch (err) {
+        console.error("Failed to send verification email:", err);
+        return {
+          status: "error",
+          message: "Could not send verification email right now. Please try again in a moment.",
+        };
+      }
     }
     return { status: "success", message: "Check your inbox to finish setting up your account." };
   }
@@ -63,7 +71,16 @@ export async function register(_prev: ActionState, formData: FormData): Promise<
   });
 
   const token = await issueEmailVerificationToken(user.id);
-  await sendVerificationEmail({ to: email, name, token });
+  try {
+    await sendVerificationEmail({ to: email, name, token });
+  } catch (err) {
+    console.error("Failed to send verification email:", err);
+    return {
+      status: "error",
+      message:
+        "Your account was created, but we couldn't send the verification email. Please use 'Resend verification email' on the login page.",
+    };
+  }
 
   return { status: "success", message: "Check your inbox to finish setting up your account." };
 }
